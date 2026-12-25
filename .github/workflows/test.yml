@@ -1,0 +1,38 @@
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  install:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos, windows, ubuntu]
+        node: [18, 22, 24]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node test/unit.mjs
+      - name: Install, follow a session, uninstall
+        run: node test/e2e.mjs
+        env:
+          CODEX_CARDS_HOLD_MS: 1000
+      - name: Run the command from the README
+        run: cd .. && node codex-cards --help | grep "node codex-cards install"
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install --quiet pillow && python3 src/draw.py

@@ -1,0 +1,16 @@
+{
+  "name": "codex-cards",
+  "version": "1.0.0",
+  "description": "Animated Codex cards for Discord",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:obyeshaji/codex-cards",
+  "main": "src/cli.mjs",
+  "bin": { "codex-cards": "src/cli.mjs" },
+  "files": ["src/*.mjs"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node test/unit.mjs && node test/e2e.mjs",
+    "draw": "python3 src/draw.py"
+  }
+}
