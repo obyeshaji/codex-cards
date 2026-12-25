@@ -85,9 +85,12 @@ async function run(dir) {
   const codex = new Codex(settings.codexHome);
   const discord = new Discord(settings.appId, () => (settings.discord ? [settings.discord] : discordPaths()));
   const direct = director();
+  // Clear the card on the way out, including when the system stops us.
+  const leave = () => { discord.show(null); setTimeout(() => process.exit(0), 200); };
+  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, leave);
   let sent = '', sentAt = 0, noted = null;
   for (;;) {
-    if (!current()) { discord.show(null); setTimeout(() => process.exit(0), 200); return; }
+    if (!current()) return leave();
     try {
       const now = Date.now();
       const connected = Boolean(discord.socket);
